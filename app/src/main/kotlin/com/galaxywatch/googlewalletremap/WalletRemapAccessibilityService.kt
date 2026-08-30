@@ -62,7 +62,7 @@ class WalletRemapAccessibilityService : AccessibilityService() {
                 handler.removeCallbacks(triggerLongPress)
 
                 if (!longPressTriggered) {
-                    performGlobalAction(GLOBAL_ACTION_BACK)
+                    performShortPressAction()
                 }
 
                 longPressTriggered = false
@@ -96,6 +96,32 @@ class WalletRemapAccessibilityService : AccessibilityService() {
         MINIMUM_LONG_PRESS_MILLIS,
     )
 
+    private fun performShortPressAction() {
+        when (RemapPreferences.getShortPressAction(this)) {
+            ShortPressAction.BACK -> performGlobalAction(GLOBAL_ACTION_BACK)
+            ShortPressAction.RECENT_APPS -> openRecentApps()
+        }
+    }
+
+    private fun openRecentApps() {
+        val intent = packageManager.getLaunchIntentForPackage(SAMSUNG_RECENT_APPS_PACKAGE)
+        if (intent != null) {
+            try {
+                startActivity(intent.apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+                })
+                Log.i(LOG_TAG, "Opened Samsung Recent apps")
+                return
+            } catch (exception: RuntimeException) {
+                Log.w(LOG_TAG, "Unable to open Samsung Recent apps", exception)
+            }
+        }
+
+        if (!performGlobalAction(GLOBAL_ACTION_RECENTS)) {
+            Log.w(LOG_TAG, "Recent apps action is not supported on this watch")
+        }
+    }
+
     private fun launchGoogleWallet() {
         val intent = packageManager.getLaunchIntentForPackage(GOOGLE_WALLET_PACKAGE)
         if (intent == null) {
@@ -116,6 +142,7 @@ class WalletRemapAccessibilityService : AccessibilityService() {
     private companion object {
         const val LOG_TAG = "WalletRemap"
         const val GOOGLE_WALLET_PACKAGE = "com.google.android.apps.walletnfcrel"
+        const val SAMSUNG_RECENT_APPS_PACKAGE = "com.samsung.android.apps.wearable.recent"
         const val MINIMUM_LONG_PRESS_MILLIS = 650L
     }
 }
