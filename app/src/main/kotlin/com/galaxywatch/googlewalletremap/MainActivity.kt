@@ -33,6 +33,8 @@ import androidx.wear.compose.material3.Text
 class MainActivity : ComponentActivity() {
     private val serviceEnabled = mutableStateOf(false)
     private val walletAvailable = mutableStateOf(false)
+    private val shortPressAction = mutableStateOf(ShortPressAction.BACK)
+    private val choosingShortPressAction = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,9 +45,18 @@ class MainActivity : ComponentActivity() {
                 WalletRemapScreen(
                     serviceEnabled = serviceEnabled,
                     walletAvailable = walletAvailable,
+                    shortPressAction = shortPressAction,
+                    choosingShortPressAction = choosingShortPressAction,
                     openAccessibilitySettings = {
                         startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                     },
+                    openShortPressChoices = { choosingShortPressAction.value = true },
+                    selectShortPressAction = { action ->
+                        RemapPreferences.setShortPressAction(this, action)
+                        shortPressAction.value = action
+                        choosingShortPressAction.value = false
+                    },
+                    cancelShortPressChoices = { choosingShortPressAction.value = false },
                 )
             }
         }
@@ -69,6 +80,8 @@ class MainActivity : ComponentActivity() {
 
         walletAvailable.value = packageManager
             .getLaunchIntentForPackage(GOOGLE_WALLET_PACKAGE) != null
+
+        shortPressAction.value = RemapPreferences.getShortPressAction(this)
     }
 
     private companion object {
@@ -80,8 +93,23 @@ class MainActivity : ComponentActivity() {
 private fun WalletRemapScreen(
     serviceEnabled: State<Boolean>,
     walletAvailable: State<Boolean>,
+    shortPressAction: State<ShortPressAction>,
+    choosingShortPressAction: State<Boolean>,
     openAccessibilitySettings: () -> Unit,
+    openShortPressChoices: () -> Unit,
+    selectShortPressAction: (ShortPressAction) -> Unit,
+    cancelShortPressChoices: () -> Unit,
 ) {
+    if (choosingShortPressAction.value) {
+        ShortPressActionScreen(
+            selectShortPressAction = selectShortPressAction,
+            cancel = cancelShortPressChoices,
+        )
+        return
+    }
+
+    val shortPressActionLabel = stringResource(shortPressAction.value.labelResource)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -133,6 +161,18 @@ private fun WalletRemapScreen(
             Text(stringResource(R.string.open_accessibility_settings))
         }
 
+        Spacer(Modifier.height(8.dp))
+
+        Button(
+            onClick = openShortPressChoices,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                text = stringResource(R.string.short_press_setting, shortPressActionLabel),
+                textAlign = TextAlign.Center,
+            )
+        }
+
         Spacer(Modifier.height(12.dp))
 
         Text(
@@ -150,3 +190,49 @@ private fun WalletRemapScreen(
         )
     }
 }
+
+@Composable
+private fun ShortPressActionScreen(
+    selectShortPressAction: (ShortPressAction) -> Unit,
+    cancel: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 28.dp, vertical = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            text = stringResource(R.string.short_press_choice_title),
+            style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center,
+        )
+
+        Spacer(Modifier.height(12.dp))
+
+        ShortPressAction.entries.forEach { action ->
+            Button(
+                onClick = { selectShortPressAction(action) },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(action.labelResource))
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+
+        Button(
+            onClick = cancel,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.cancel))
+        }
+    }
+}
+
+private val ShortPressAction.labelResource: Int
+    get() = when (this) {
+        ShortPressAction.BACK -> R.string.short_press_back
+        ShortPressAction.RECENT_APPS -> R.string.short_press_recent_apps
+    }

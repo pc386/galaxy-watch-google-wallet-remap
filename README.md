@@ -3,7 +3,7 @@
 A minimal Wear OS app that remaps the Samsung Pay hardware-button shortcut to
 Google Wallet.
 
-- **Short press:** performs the normal Back action.
+- **Short press:** performs the selected Back or Recent apps action.
 - **Long press:** opens Google Wallet.
 - **In Samsung Health:** leaves the button untouched so its long-press workout
   controls continue to work.
@@ -104,6 +104,7 @@ adb -s 'DEVICE_IDENTIFIER' shell pm disable-user --user 0 com.samsung.android.sa
 5. Enable the service and confirm the warning.
 6. Return to the app and confirm it shows **Remapping enabled** and
    **Google Wallet found**.
+7. Tap **Short press** and select **Back** or **Recent apps**.
 
 If Wear OS blocks the sideloaded accessibility service as a restricted setting,
 run this command and then try enabling it again:
@@ -112,9 +113,10 @@ run this command and then try enabling it again:
 adb shell appops set com.galaxywatch.googlewalletremap ACCESS_RESTRICTED_SETTINGS allow
 ```
 
-### 7. Test the button
+### 8. Test the button
 
-- Briefly press the Samsung Pay button: it should perform Back.
+- Briefly press the Samsung Pay button: it should perform the selected Back or
+  Recent apps action.
 - Hold the Samsung Pay button for approximately 650 ms: Google Wallet should
   open without Samsung Pay appearing.
 

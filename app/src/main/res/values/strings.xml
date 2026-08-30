@@ -2,13 +2,18 @@
 <resources>
     <string name="app_name">Galaxy Watch Google Wallet Remap</string>
     <string name="accessibility_service_label">Galaxy Watch Google Wallet Remap</string>
-    <string name="accessibility_service_description">Opens Google Wallet when the Samsung Pay button is held, while preserving its normal short-press Back action.</string>
+    <string name="accessibility_service_description">Opens Google Wallet when the Samsung Pay button is held, with a configurable short-press action.</string>
     <string name="screen_title">Google Wallet Remap</string>
     <string name="service_enabled">Remapping enabled</string>
     <string name="service_disabled">Remapping disabled</string>
     <string name="wallet_available">Google Wallet found</string>
     <string name="wallet_unavailable">Google Wallet is not installed</string>
     <string name="open_accessibility_settings">Accessibility settings</string>
-    <string name="remap_instructions">Short press: Back\nLong press: Google Wallet</string>
+    <string name="short_press_setting">Short press\n%1$s</string>
+    <string name="short_press_choice_title">Choose short press</string>
+    <string name="short_press_back">Back</string>
+    <string name="short_press_recent_apps">Recent apps</string>
+    <string name="cancel">Cancel</string>
+    <string name="remap_instructions">Long press: Google Wallet</string>
     <string name="power_note">No polling or background timer is used. The service wakes only for hardware-key events.</string>
 </resources>
